@@ -1,0 +1,10 @@
+<h1>Dashboard</h1>
+
+<div class="grid">
+  <app-stat-card [titre]="'Clients'" [valeur]="stats().clients" (clicked)="onCardClick()" />
+  <app-stat-card [titre]="'Rendez-vous'" [valeur]="stats().rendezVous" (clicked)="onCardClick()" />
+  <app-stat-card [titre]="'Chantiers'" [valeur]="stats().chantiers" (clicked)="onCardClick()" />
+  <app-stat-card [titre]="'Devis'" [valeur]="stats().devis" (clicked)="onCardClick()" />
+  <app-stat-card [titre]="'Tâches ouvertes'" [valeur]="stats().taches" (clicked)="onCardClick()" />
+  <app-stat-card [titre]="'Activité totale'" [valeur]="totalActivite()" (clicked)="onCardClick()" />
+</div>

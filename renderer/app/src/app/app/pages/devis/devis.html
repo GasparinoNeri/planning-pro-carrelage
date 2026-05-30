@@ -1,0 +1,60 @@
+<h1>Devis</h1>
+
+<p>Total devis : {{ totalDevis() }}</p>
+<p>Montant total estimé : {{ totalMontant() }} €</p>
+
+<form [formGroup]="form" (ngSubmit)="ajouterDevis()" class="form">
+  <input type="number" formControlName="montant" placeholder="Montant" />
+
+  <select formControlName="statut">
+    <option value="Brouillon">Brouillon</option>
+    <option value="Envoyé">Envoyé</option>
+    <option value="Accepté">Accepté</option>
+    <option value="Refusé">Refusé</option>
+  </select>
+
+  <select formControlName="clientId">
+    <option value="0">Choisir un client</option>
+    @for (client of clients(); track client.id) {
+      <option [value]="client.id">{{ client.nom }}</option>
+    }
+  </select>
+
+  <select formControlName="chantierId">
+    <option value="0">Aucun chantier</option>
+    @for (chantier of chantiers(); track chantier.id) {
+      <option [value]="chantier.id">{{ chantier.nom }}</option>
+    }
+  </select>
+
+  <button type="submit" [disabled]="form.invalid">Ajouter devis</button>
+</form>
+
+@if (devis().length === 0) {
+  <p>Aucun devis pour le moment.</p>
+} @else {
+  <div class="table">
+    <div class="table-header">
+      <span>Montant</span>
+      <span>Statut</span>
+      <span>Client</span>
+      <span>Chantier</span>
+      <span>Actions</span>
+    </div>
+
+    @for (item of devis(); track item.id) {
+      <div class="table-row">
+        <span>{{ item.montant }} €</span>
+        <span>{{ item.statut }}</span>
+        <span>{{ item.client?.nom }}</span>
+        <span>{{ item.chantier?.nom || 'Aucun' }}</span>
+
+        <div class="actions">
+          <button class="delete" (click)="supprimerDevis(item.id)">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

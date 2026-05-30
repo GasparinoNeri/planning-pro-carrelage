@@ -1,0 +1,52 @@
+<h1>Services</h1>
+
+<p>Total services : {{ totalServices() }}</p>
+
+<form [formGroup]="form" (ngSubmit)="ajouterService()" class="form">
+
+  <div class="full-width">
+    <input formControlName="nom" placeholder="Nom du service" />
+  </div>
+
+  <div class="field">
+    <label>Prix (€)</label>
+    <input formControlName="prix" type="number" />
+  </div>
+
+  <div class="field">
+    <label>Surface (m²)</label>
+    <input formControlName="surface" type="number" />
+  </div>
+
+  <button type="submit" [disabled]="form.invalid">
+    Ajouter
+  </button>
+
+</form>
+
+@if (services().length === 0) {
+  <p>Aucun service pour le moment.</p>
+} @else {
+  <div class="table">
+    <div class="table-header">
+  <span>Nom</span>
+  <span>Prix</span>
+  <span>Surface</span>
+  <span>Actions</span>
+</div>
+
+    @for (service of services(); track service.id) {
+      <div class="table-row">
+        <span>{{ service.nom }}</span>
+        <span>{{ service.prix }} €</span>
+        <span>{{ service.surface || 0 }} m²</span>
+
+        <div class="actions">
+          <button class="delete" (click)="supprimerService(service.id)">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

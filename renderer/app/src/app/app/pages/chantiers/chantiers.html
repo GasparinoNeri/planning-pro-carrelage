@@ -1,0 +1,52 @@
+<h1>Chantiers</h1>
+
+<p>Total chantiers : {{ totalChantiers() }}</p>
+
+<form [formGroup]="form" (ngSubmit)="ajouterChantier()" class="form">
+  <input formControlName="nom" placeholder="Nom du chantier" />
+  <input formControlName="adresse" placeholder="Adresse du chantier" />
+
+  <select formControlName="statut">
+    <option value="En attente">En attente</option>
+    <option value="En cours">En cours</option>
+    <option value="Terminé">Terminé</option>
+  </select>
+
+  <select formControlName="clientId">
+    <option value="0">Choisir un client</option>
+    @for (client of clients(); track client.id) {
+      <option [value]="client.id">{{ client.nom }}</option>
+    }
+  </select>
+
+  <button type="submit" [disabled]="form.invalid">Ajouter chantier</button>
+</form>
+
+@if (chantiers().length === 0) {
+  <p>Aucun chantier pour le moment.</p>
+} @else {
+  <div class="table">
+    <div class="table-header">
+      <span>Nom</span>
+      <span>Client</span>
+      <span>Adresse</span>
+      <span>Statut</span>
+      <span>Actions</span>
+    </div>
+
+    @for (chantier of chantiers(); track chantier.id) {
+      <div class="table-row">
+        <span>{{ chantier.nom }}</span>
+        <span>{{ chantier.client?.nom }}</span>
+        <span>{{ chantier.adresse }}</span>
+        <span>{{ chantier.statut }}</span>
+
+        <div class="actions">
+          <button class="delete" (click)="supprimerChantier(chantier.id)">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

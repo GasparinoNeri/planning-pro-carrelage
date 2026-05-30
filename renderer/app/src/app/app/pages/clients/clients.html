@@ -1,0 +1,104 @@
+<h1>Clients</h1>
+
+<p>Total clients : {{ totalClients() }}</p>
+
+<form [formGroup]="form" (ngSubmit)="ajouterClient()" class="form">
+  <input formControlName="nom" placeholder="Nom du client" />
+  <input formControlName="telephone" placeholder="Téléphone" />
+  <input formControlName="email" placeholder="Email" />
+  <input formControlName="adresse" placeholder="Adresse" />
+
+  <button type="submit" [disabled]="form.invalid">
+  {{ clientEnEditionId() ? 'Modifier' : 'Ajouter' }}
+  </button>
+
+  @if (clientEnEditionId()) {
+  <button
+    type="button"
+    class="cancel"
+    (click)="annulerEdition()"
+  >
+    Annuler
+  </button>
+}
+</form>
+
+@if (clients().length === 0) {
+  <p>Aucun client pour le moment.</p>
+} @else {
+ <div class="table">
+
+  <div class="table-header">
+    <span>Nom</span>
+    <span>Téléphone</span>
+    <span>Email</span>
+    <span>Adresse</span>
+    <span>Actions</span>
+  </div>
+
+  @for (client of clients(); track client.id) {
+    <div class="table-row">
+      <span>{{ client.nom }}</span>
+      <span>{{ client.telephone }}</span>
+      <span>{{ client.email }}</span>
+      <span>{{ client.adresse }}</span>
+
+      <div class="actions">
+      <button (click)="voirDetails(client.id)">
+        Détails
+      </button>
+
+      <button (click)="modifierClient(client)">
+        Modifier
+      </button>
+
+      <button class="delete" (click)="supprimerClient(client.id)">
+        Supprimer
+      </button>
+    </div>
+    </div>
+  }
+
+</div>
+}
+
+@if (clientSelectionne()) {
+  <div class="details">
+    <button class="close" (click)="fermerDetails()">Fermer</button>
+
+    <h2>Détails de {{ clientSelectionne()?.nom }}</h2>
+
+    <h3>Rendez-vous</h3>
+    @if ((clientSelectionne()?.rendezVous?.length ?? 0) === 0) {
+      <p>Aucun rendez-vous.</p>
+    } @else {
+      <ul>
+        @for (rdv of clientSelectionne()?.rendezVous; track rdv.id) {
+          <li>{{ rdv.date }}</li>
+        }
+      </ul>
+    }
+
+    <h3>Chantiers</h3>
+    @if ((clientSelectionne()?.chantiers?.length ?? 0) === 0) {
+      <p>Aucun chantier.</p>
+    } @else {
+      <ul>
+        @for (chantier of clientSelectionne()?.chantiers; track chantier.id) {
+          <li>{{ chantier.nom }} — {{ chantier.statut }}</li>
+        }
+      </ul>
+    }
+
+    <h3>Devis</h3>
+    @if ((clientSelectionne()?.devis?.length ?? 0) === 0) {
+      <p>Aucun devis.</p>
+    } @else {
+      <ul>
+        @for (devis of clientSelectionne()?.devis; track devis.id) {
+          <li>{{ devis.montant }} € — {{ devis.statut }}</li>
+        }
+      </ul>
+    }
+  </div>
+}

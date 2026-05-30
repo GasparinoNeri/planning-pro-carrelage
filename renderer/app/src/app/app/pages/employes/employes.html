@@ -1,0 +1,73 @@
+<h1>Employés</h1>
+
+<p>Total employés : {{ totalEmployes() }}</p>
+
+<form [formGroup]="form" (ngSubmit)="ajouterEmploye()" class="form">
+  <input formControlName="nom" placeholder="Nom de l'employé" />
+  <input formControlName="role" placeholder="Rôle (ex: poseur, commercial)" />
+
+  <button type="submit" [disabled]="form.invalid">Ajouter</button>
+</form>
+
+@if (employes().length === 0) {
+  <p>Aucun employé pour le moment.</p>
+} @else {
+  <div class="table">
+    <div class="table-header">
+      <span>Nom</span>
+      <span>Rôle</span>
+      <span>Actions</span>
+    </div>
+
+    @for (employe of employes(); track employe.id) {
+      <div class="table-row">
+        <span>{{ employe.nom }}</span>
+        <span>{{ employe.role }}</span>
+
+        <div class="actions">
+          <button (click)="voirDetails(employe.id)">Détails</button>
+          <button class="delete" (click)="supprimerEmploye(employe.id)">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (employeSelectionne()) {
+  <div class="details">
+    <button class="close" (click)="fermerDetails()">Fermer</button>
+
+    <h2>Détails de {{ employeSelectionne()?.nom }}</h2>
+
+    <h3>Rendez-vous</h3>
+    @if ((employeSelectionne()?.rendezVous?.length ?? 0) === 0) {
+      <p>Aucun rendez-vous.</p>
+    } @else {
+      <ul>
+        @for (rdv of employeSelectionne()?.rendezVous; track rdv.id) {
+          <li>
+            {{ rdv.date | date:'dd/MM/yyyy à HH:mm' }}
+            — Client : {{ rdv.client.nom }}
+          </li>
+        }
+      </ul>
+    }
+
+    <h3>Tâches</h3>
+    @if ((employeSelectionne()?.taches?.length ?? 0) === 0) {
+      <p>Aucune tâche.</p>
+    } @else {
+      <ul>
+        @for (tache of employeSelectionne()?.taches; track tache.id) {
+          <li>
+            {{ tache.titre }}
+            — Chantier : {{ tache.chantier?.nom }}
+            — {{ tache.terminee ? 'Terminée' : 'À faire' }}
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

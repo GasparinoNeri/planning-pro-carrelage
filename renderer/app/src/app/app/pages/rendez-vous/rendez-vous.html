@@ -1,0 +1,74 @@
+<h1>Rendez-vous</h1>
+
+<p>Total : {{ totalRendezVous() }}</p>
+
+<form [formGroup]="form" (ngSubmit)="ajouterRendezVous()" class="form">
+
+  <select formControlName="clientId">
+    <option value="">Choisir un client</option>
+    @for (client of clients(); track client.id) {
+      <option [value]="client.id">{{ client.nom }}</option>
+    }
+  </select>
+
+  <select formControlName="employeId">
+    <option value="">Choisir un employé</option>
+    @for (emp of employes(); track emp.id) {
+      <option [value]="emp.id">{{ emp.nom }}</option>
+    }
+  </select>
+
+  <input type="datetime-local" formControlName="date" />
+
+  <div class="services">
+    <p>Services :</p>
+    @for (service of services(); track service.id) {
+      <label>
+        <input
+          type="checkbox"
+          (change)="toggleService(service.id, $event.target.checked)"
+        />
+        {{ service.nom }} ({{ service.prix }}€)
+      </label>
+    }
+  </div>
+
+  <button type="submit" [disabled]="form.invalid">
+    Ajouter rendez-vous
+  </button>
+
+</form>
+
+@if (rendezVous().length === 0) {
+  <p>Aucun rendez-vous.</p>
+} @else {
+  <div class="table">
+    <div class="table-header">
+      <span>Client</span>
+      <span>Employé</span>
+      <span>Date</span>
+      <span>Services</span>
+      <span>Actions</span>
+    </div>
+
+    @for (rdv of rendezVous(); track rdv.id) {
+      <div class="table-row">
+        <span>{{ rdv.client.nom }}</span>
+        <span>{{ rdv.employe.nom }}</span>
+        {{ rdv.date | date:'dd/MM/yyyy à HH:mm' }}
+
+        <span>
+          @for (s of rdv.services; track s.service.id) {
+            {{ s.service.nom }}
+          }
+        </span>
+
+        <div class="actions">
+          <button class="delete" (click)="supprimerRendezVous(rdv.id)">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-ts"
+  output   = "../src/prisma/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Client {
+  id           Int           @id @default(autoincrement())
+  nom          String
+  telephone    String?
+  email        String?
+  adresse      String?
+  rendezVous   RendezVous[]
+  chantiers    Chantier[]
+  devis        Devis[]
+}
+
+model Employe {
+  id           Int           @id @default(autoincrement())
+  nom          String
+  role         String
+  rendezVous   RendezVous[]
+  taches       Tache[]
+}
+
+model Service {
+  id                 Int                    @id @default(autoincrement())
+  nom                String
+  prix               Float
+  surface            Float?
+  rendezVousServices RendezVousService[]
+}
+
+model RendezVous {
+  id                 Int                    @id @default(autoincrement())
+  date               DateTime
+  statut             String @default("Prévu")
+
+  clientId           Int
+  employeId          Int
+
+  client             Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  employe            Employe @relation(fields: [employeId], references: [id], onDelete: Restrict)
+
+  services           RendezVousService[]
+}
+
+model RendezVousService {
+  rendezVousId Int
+  serviceId    Int
+
+  rendezVous   RendezVous @relation(fields: [rendezVousId], references: [id], onDelete: Cascade)
+  service      Service    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([rendezVousId, serviceId])
+}
+
+model Chantier {
+  id           Int      @id @default(autoincrement())
+  nom          String
+  adresse      String
+  statut       String   @default("En attente")
+
+  clientId     Int
+  client       Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  taches       Tache[]
+  devis        Devis[]
+}
+
+model Devis {
+  id           Int      @id @default(autoincrement())
+  montant      Float
+  statut       String   @default("Brouillon")
+
+  clientId     Int
+  chantierId   Int?
+
+  client       Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  chantier     Chantier? @relation(fields: [chantierId], references: [id], onDelete: SetNull)
+}
+
+model Tache {
+  id           Int      @id @default(autoincrement())
+  titre        String
+  priorite     String   @default("Normale")
+  terminee     Boolean  @default(false)
+
+  employeId    Int
+  chantierId   Int
+
+  employe      Employe  @relation(fields: [employeId], references: [id], onDelete: Cascade)
+  chantier     Chantier @relation(fields: [chantierId], references: [id], onDelete: Cascade)
+}
